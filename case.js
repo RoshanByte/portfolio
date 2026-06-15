@@ -1,5 +1,5 @@
 /* =====================================================================
-   case.js — renders a full case study from projects.js based on
+   case.js: renders a full case study from projects.js based on
    ?p=slug, builds the image lightbox, and wires prev/next navigation.
    ===================================================================== */
 (function () {
@@ -9,10 +9,16 @@
   const mount = document.getElementById("cs");
   const esc = (s) => (s == null ? "" : String(s));
 
-  document.title = `${p.title} — Roshan Gupta`;
+  document.title = `${p.title} · Roshan Gupta`;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc && p.intro) metaDesc.setAttribute("content", `${p.title}: ${p.intro}`);
 
-  const img = (src, cls, extra = "") =>
-    `<img src="${src}" alt="" loading="lazy" data-zoom ${extra} class="${cls || ""}">`;
+  const attr = (s) => (s == null ? "" : String(s).replace(/"/g, "&quot;"));
+  const img = (src, alt, opts = {}) => {
+    const { cls = "", eager = false, w, h } = opts;
+    const load = eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
+    return `<img src="${src}" alt="${attr(alt)}" ${load} ${w ? `width="${w}"` : ""} ${h ? `height="${h}"` : ""} data-zoom class="${cls}">`;
+  };
 
   const sectionsHTML = [];
 
@@ -28,7 +34,7 @@
   if (p.process || (p.steps && p.steps.length)) {
     const steps = (p.steps || []).map((s, i) => `
       <figure class="cs-step">
-        <div class="ph">${img(s.img)}</div>
+        <div class="ph">${img(s.img, esc(s.label))}</div>
         <figcaption><span class="n">${String(i + 1).padStart(2, "0")}</span>${esc(s.label)}</figcaption>
       </figure>`).join("");
     sectionsHTML.push(`
@@ -40,7 +46,8 @@
 
   // Exploration (+ gallery)
   if (p.exploration || (p.kind === "gallery" && p.gallery)) {
-    const gal = (p.gallery || []).map(g => `<div class="g ${g.w === "wide" ? "wide" : ""}">${img(g.src)}</div>`).join("");
+    const galAlt = p.title + (p.kind === "gallery" ? " sketchbook page" : " project image");
+    const gal = (p.gallery || []).map(g => `<div class="g ${g.w === "wide" ? "wide" : ""}">${img(g.src, galAlt)}</div>`).join("");
     sectionsHTML.push(`
       <div class="cs-sec"><div class="label">${p.kind === "gallery" ? "Selected pages" : "Exploration"}</div><div class="body">
         ${p.exploration ? `<p>${esc(p.exploration)}</p>` : ""}
@@ -48,14 +55,14 @@
       </div></div>`);
   } else if (p.gallery && p.kind !== "gallery") {
     // case projects: gallery lives under exploration above only if exploration text exists; ensure gallery shows
-    const gal = p.gallery.map(g => `<div class="g ${g.w === "wide" ? "wide" : ""}">${img(g.src)}</div>`).join("");
+    const gal = p.gallery.map(g => `<div class="g ${g.w === "wide" ? "wide" : ""}">${img(g.src, p.title + " project image")}</div>`).join("");
     sectionsHTML.push(`
       <div class="cs-sec"><div class="label">Exploration</div><div class="body"><div class="cs-gallery">${gal}</div></div></div>`);
   }
 
   // Final outcome
   if (p.outcome || (p.outcomeImages && p.outcomeImages.length)) {
-    const finals = (p.outcomeImages || []).map(f => `<div class="f">${img(f.src)}</div>`).join("");
+    const finals = (p.outcomeImages || []).map(f => `<div class="f">${img(f.src, p.title + " final outcome")}</div>`).join("");
     sectionsHTML.push(`
       <div class="cs-sec"><div class="label">Final outcome</div><div class="body">
         ${p.outcome ? `<p>${esc(p.outcome)}</p>` : ""}
@@ -93,7 +100,7 @@
       </div>
       <h1 class="cs-title">${esc(p.title)}</h1>
       <p class="cs-sub">${esc(p.subtitle)}</p>
-      <div class="cs-cover">${img(p.cover, "", 'fetchpriority="high"')}</div>
+      <div class="cs-cover">${img(p.cover, p.title + " cover", { eager: true, w: p.coverW, h: p.coverH })}</div>
       ${facts ? `<div class="cs-facts">${facts}</div>` : ""}
       ${noteHTML}
     </header>

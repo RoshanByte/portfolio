@@ -1,5 +1,5 @@
 /* =====================================================================
-   app.js — shared across home + case study.
+   app.js: shared across home + case study.
    Theme, accent, motion (persisted in localStorage so they survive
    navigation between pages), nav behaviour, scroll reveals, copy.
    ===================================================================== */
@@ -94,7 +94,7 @@
       });
     });
 
-    // scroll reveals — manual scan (IntersectionObserver is unreliable in
+    // scroll reveals: manual scan (IntersectionObserver is unreliable in
     // sandboxed preview iframes, so we use rect checks on scroll/resize)
     function revealScan() {
       const vh = window.innerHeight || document.documentElement.clientHeight;

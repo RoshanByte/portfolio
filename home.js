@@ -1,5 +1,5 @@
 /* =====================================================================
-   home.js — builds the Selected Work index from projects.js and wires
+   home.js: builds the Selected Work index from projects.js and wires
    the cursor-following cover reveal (the signature hover interaction).
    ===================================================================== */
 (function () {
@@ -23,7 +23,7 @@
     </a>
   `).join("");
 
-  // (Hover preview removed by request — each row keeps its own accent-wash hover state.)
+  // (Hover preview removed by request; each row keeps its own accent-wash hover state.)
 
   // reveal the freshly-built rows via the shared scroll scan
   if (window.RGReveal) window.RGReveal();
